@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Class overview · KnowWise AI{% endblock %}
+{% block content %}
+<h1>Class overview</h1>
+<p class="sub">{{ subjects|length }} subject{{ subjects|length|pluralize }} · {{ attempt_count }} attempt{{ attempt_count|pluralize }} so far.</p>
+<div class="grid">
+  <div class="card"><h3>Participation</h3><div class="big">{{ participants }} / {{ total_students }}</div><p class="muted">students have attempted an assessment</p></div>
+  <div class="card"><h3>Most common gaps</h3>
+    {% for g in gaps %}<div class="row"><span>{{ g.name }} <span class="muted">({{ g.topic }})</span></span><div class="bar"><i style="width:{{ g.pct }}%"></i></div><b>{{ g.pct }}%</b></div>
+    {% empty %}<p class="muted">No results yet.</p>{% endfor %}
+    <p class="muted">Share of answers where the concept was not fully demonstrated.</p></div>
+</div>
+<div class="card scroll" style="margin-top:16px"><h3>Learners who may benefit from support</h3>
+  <table class="tbl"><tr><th>Student</th><th>Assessment</th><th>Latest coverage</th><th></th></tr>
+  {% for a in students %}<tr><td>{{ a.student.username }}</td><td>{{ a.assessment.title }}</td>
+    <td>{% if a.coverage is not None %}{{ a.coverage|floatformat:1 }}%{% else %}-{% endif %}</td>
+    <td><a href="{% url 'teacher_student' a.student.pk %}">View report</a></td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">No attempts yet.</td></tr>{% endfor %}</table>
+  <p class="muted">Automated scores are a learning-support estimate. Do not use them alone for grading or ranking.</p>
+</div>
+{% endblock %}

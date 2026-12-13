@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Result · KnowWise AI{% endblock %}
+{% block content %}
+<h1>{{ attempt.assessment.title }}</h1>
+<p class="sub">{{ attempt.student.username }} · {{ attempt.submitted_at|date:"j M Y, H:i" }}. Coverage estimates the evidence shown in these answers. “Not demonstrated” does not mean “doesn’t know”.</p>
+<div class="grid">
+  <div class="card"><h3>Multiple choice</h3><div class="big">{{ attempt.mcq_score|floatformat:0 }} / {{ attempt.mcq_total|floatformat:0 }}</div></div>
+  <div class="card"><h3>Written concept coverage</h3>
+    {% if attempt.coverage is not None %}<div class="big">{{ attempt.coverage|floatformat:1 }}%</div>
+    {% if delta is not None %}<p class="muted">{% if delta > 0 %}Up {{ delta }}{% elif delta < 0 %}Down {{ delta|cut:"-" }}{% else %}No change{% endif %} points since your previous attempt.</p>{% endif %}
+    {% else %}<p class="muted">No written questions.</p>{% endif %}</div>
+</div>
+{% for a in answers %}{% if a.question.question_type == "written" %}
+<div class="card" style="margin-top:16px"><h3>{{ a.question.text }}</h3>
+  <p><i>{{ a.response|default:"(no answer)" }}</i></p>
+  {% for r in a.results.all %}
+  <div class="concept {{ r.css_class }}"><b>{{ r.concept.name }}</b> <span class="chip {{ r.css_class }}">{{ r.get_status_display }}</span>
+    <div class="muted">{{ r.feedback }}</div></div>
+  {% endfor %}</div>
+{% endif %}{% endfor %}
+{% if recommendations and user == attempt.student %}
+<div class="card"><h3>Suggested next steps</h3>
+  {% for r in recommendations %}
+  <div class="concept {{ r.css_class }}"><b>{{ r.concept.name }}</b> <span class="chip none">{{ r.priority|capfirst }} priority</span>
+    {% for res in r.resources %}<div class="muted"><b>{{ res.title }}</b> {{ res.content }}{% if res.url %} <a href="{{ res.url }}" rel="noopener">Open</a>{% endif %}</div>{% endfor %}</div>
+  {% endfor %}
+  <a class="btn" href="{% url 'take_assessment' attempt.assessment.pk %}">Retake to check progress</a>
+</div>{% endif %}
+{% endblock %}

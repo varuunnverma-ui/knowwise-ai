@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · KnowWise AI{% endblock %}
+{% block content %}
+<h1>Welcome back, {{ user.first_name|default:user.username }}</h1>
+<p class="sub">Scores here estimate the evidence in your answers. They are not a measure of how much you know.</p>
+<div class="grid">
+  <div class="card"><h3>Latest concept coverage</h3>
+    {% if latest_coverage is not None %}<div class="big">{{ latest_coverage|floatformat:1 }}%</div>
+    <p class="muted">From your most recent written answers.</p>
+    {% else %}<p>No attempts yet. Pick an assessment below to start.</p>{% endif %}</div>
+  <div class="card"><h3>Focus next</h3>
+    {% for r in recommendations %}
+    <div class="row"><a href="{% url 'student_dashboard' %}#{{ r.concept.id }}">{{ r.concept.name }}</a>
+      <span class="chip {{ r.css_class }}">{{ r.label }}</span></div>
+    {% empty %}<p class="muted">Nothing to review yet.</p>{% endfor %}
+  </div>
+</div>
+<div class="card" style="margin-top:16px"><h3>Assessments</h3>
+  {% for item in available %}
+  <div class="row">
+    <div><b>{{ item.assessment.title }}</b><div class="muted">{{ item.assessment.topic }} · {{ item.count }} attempt{{ item.count|pluralize }}
+      {% if item.trend|length > 1 %} · coverage {% for t in item.trend %}{{ t|floatformat:0 }}%{% if not forloop.last %} → {% endif %}{% endfor %}{% endif %}</div></div>
+    <div>{% if item.latest %}<a class="btn ghost" href="{% url 'attempt_result' item.latest.pk %}">Last result</a> {% endif %}
+      <a class="btn" href="{% url 'take_assessment' item.assessment.pk %}">{% if item.count %}Retake{% else %}Start{% endif %}</a></div>
+  </div>
+  {% empty %}<p class="muted">No assessments yet. Ask your teacher to add one.</p>{% endfor %}
+</div>
+{% if recommendations %}
+<div class="card"><h3>Suggested resources</h3>
+  {% for r in recommendations %}
+  <div class="concept {{ r.css_class }}" id="{{ r.concept.id }}"><b>{{ r.concept.name }}</b> <span class="chip none">{{ r.priority|capfirst }} priority</span>
+    {% for res in r.resources %}<div class="muted"><b>{{ res.title }}</b> {{ res.content }}{% if res.url %} <a href="{{ res.url }}" rel="noopener">Open</a>{% endif %}</div>
+    {% empty %}<div class="muted">No resources linked yet.</div>{% endfor %}</div>
+  {% endfor %}
+</div>{% endif %}
+{% endblock %}

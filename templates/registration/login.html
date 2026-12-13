@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in · KnowWise AI{% endblock %}
+{% block auth %}
+<h1>Log in to KnowWise AI</h1>
+<p class="sub">See which concepts you've shown and what to learn next.</p>
+<form method="post" class="card">{% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="field"><label for="id_username">Username</label>{{ form.username }}</div>
+  <div class="field"><label for="id_password">Password</label>{{ form.password }}</div>
+  <button class="btn" type="submit">Log in</button>
+  <input type="hidden" name="next" value="{{ next }}">
+</form>
+<p class="muted">New student? <a href="{% url 'register' %}">Create an account</a></p>
+{% endblock %}

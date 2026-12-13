@@ -1,0 +1,4 @@
+# Optional, better NLP. Then set KNOWWISE_USE_SPACY=1 and/or KNOWWISE_USE_TRANSFORMERS=1
+spacy>=3.7
+sentence-transformers>=2.7
+# After installing spaCy run: python -m spacy download en_core_web_sm

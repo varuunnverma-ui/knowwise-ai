@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ assessment.title }} · KnowWise AI{% endblock %}
+{% block content %}
+<h1>{{ assessment.title }}</h1>
+<p class="sub">{{ assessment.topic }}. {{ assessment.instructions }}</p>
+{% if errors %}<ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<form method="post">{% csrf_token %}
+{% for q in questions %}
+  <div class="card"><h3>{{ forloop.counter }}. {{ q.text }}</h3><div class="muted">{{ q.marks }} mark{{ q.marks|pluralize }}</div>
+  {% if q.question_type == "mcq" %}
+    {% for o in q.options.all %}<label class="opt"><input type="radio" name="q_{{ q.id }}" value="{{ o.id }}"> {{ o.text }}</label>{% endfor %}
+  {% else %}
+    <label class="muted" for="q_{{ q.id }}">Explain in your own words</label>
+    <textarea id="q_{{ q.id }}" name="q_{{ q.id }}" maxlength="2000">{{ q.posted }}</textarea>
+  {% endif %}</div>
+{% endfor %}
+<button class="btn" type="submit">Submit answers</button>
+</form>
+{% endblock %}

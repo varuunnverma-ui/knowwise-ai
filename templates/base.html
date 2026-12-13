@@ -1,0 +1,33 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}KnowWise AI{% endblock %}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app">
+<nav class="side" aria-label="Main">
+  <div class="logo">Know<span>Wise</span> AI</div>
+  <div class="who">{{ user.username }} · {{ user.get_role_display }}</div>
+  {% if user.is_teacher %}
+    <a href="{% url 'teacher_dashboard' %}" {% if request.resolver_match.url_name == 'teacher_dashboard' %}class="on"{% endif %}>Class overview</a>
+    {% if user.is_staff %}<a href="{% url 'admin:index' %}">Manage content</a>{% endif %}
+  {% else %}
+    <a href="{% url 'student_dashboard' %}" {% if request.resolver_match.url_name == 'student_dashboard' %}class="on"{% endif %}>Dashboard</a>
+  {% endif %}
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link" type="submit">Log out</button></form>
+</nav>
+<main>
+  {% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</div>
+{% else %}
+<div class="auth">{% block auth %}{% endblock %}</div>
+{% endif %}
+</body>
+</html>

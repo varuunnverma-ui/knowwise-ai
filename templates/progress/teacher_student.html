@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ student.username }} · KnowWise AI{% endblock %}
+{% block content %}
+<h1>{{ student.username }}</h1>
+<p class="sub"><a href="{% url 'teacher_dashboard' %}">Back to class overview</a></p>
+<div class="card scroll"><table class="tbl"><tr><th>Date</th><th>Assessment</th><th>MCQ</th><th>Coverage</th><th></th></tr>
+{% for a in attempts %}<tr><td>{{ a.submitted_at|date:"j M Y, H:i" }}</td><td>{{ a.assessment.title }}</td>
+<td>{{ a.mcq_score|floatformat:0 }}/{{ a.mcq_total|floatformat:0 }}</td>
+<td>{% if a.coverage is not None %}{{ a.coverage|floatformat:1 }}%{% else %}-{% endif %}</td>
+<td><a href="{% url 'attempt_result' a.pk %}">Open</a></td></tr>{% endfor %}</table></div>
+{% endblock %}
